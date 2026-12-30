@@ -77,10 +77,11 @@ async def test_fetch_iot_summary_empty(test_db):
 @pytest.mark.asyncio
 async def test_fetch_iot_summary_with_anomalies(test_db):
     """Anomalies present → populates latest_anomalies and computes trend."""
-    from datetime import datetime, timezone
+    from datetime import datetime, timedelta, timezone
     from app.db.models.biometric_anomaly import BiometricAnomaly
 
     patient_id = uuid.uuid4()
+    now = datetime.now(timezone.utc)
     for i, (metric, sev, val) in enumerate([
         ("SpO2", "critical", 88.0),
         ("HR", "moderate", 110.0),
@@ -93,7 +94,7 @@ async def test_fetch_iot_summary_with_anomalies(test_db):
             threshold=95.0 if metric == "SpO2" else 100.0,
             unit="%" if metric == "SpO2" else "bpm",
             severity=sev,
-            detected_at=datetime(2026, 5, 20 + i, 10, 0, tzinfo=timezone.utc),
+            detected_at=now - timedelta(days=i),
         ))
     await test_db.flush()
 
